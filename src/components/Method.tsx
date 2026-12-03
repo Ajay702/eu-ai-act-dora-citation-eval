@@ -24,7 +24,7 @@ export function Method({ corpora }: { corpora: Corpus[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
       <Card className="p-5">
-        <h2 className="text-[15px] font-semibold">Method, short enough to publish as a methodology page</h2>
+        <h2 className="text-[22px] font-semibold">Method, short enough to publish as a methodology page</h2>
         <div className="mt-4 space-y-4">
           {STEPS.map((s) => (
             <div key={s.title} className="flex gap-3">
@@ -32,17 +32,17 @@ export function Method({ corpora }: { corpora: Corpus[] }) {
                 <s.icon className="size-4" />
               </span>
               <div>
-                <div className="text-[13.5px] font-semibold">{s.title}</div>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-slate-600">{s.body}</p>
+                <div className="text-[17px] font-semibold">{s.title}</div>
+                <p className="mt-0.5 text-[16px] leading-relaxed text-slate-600">{s.body}</p>
               </div>
             </div>
           ))}
         </div>
-        <div className="mt-5 rounded-xl bg-slate-50 p-3.5 text-[12px] leading-relaxed text-slate-600">
+        <div className="mt-5 rounded-xl bg-slate-50 p-3.5 text-[15px] leading-relaxed text-slate-600">
           <span className="font-semibold text-slate-700">Reference text: </span>
           {corpora.map((c) => (
             <span key={c.celex} className="mr-2">
-              <a className="text-emerald-700 hover:underline" href={c.sourceUrl} target="_blank" rel="noreferrer">
+              <a className="text-accent hover:underline" href={c.sourceUrl} target="_blank" rel="noreferrer">
                 CELEX {c.celex}
               </a>{' '}
               ({c.version}, fetched {c.fetchedAt});
@@ -54,10 +54,10 @@ export function Method({ corpora }: { corpora: Corpus[] }) {
       <Card className="flex flex-col self-start p-5">
         <div className="flex items-center gap-2">
           <Terminal className="size-4 text-slate-500" />
-          <h2 className="text-[15px] font-semibold">Run it on your own connector</h2>
+          <h2 className="text-[22px] font-semibold">Run it on your own connector</h2>
         </div>
-        <p className="mt-1 text-[13px] text-slate-500">One command. Your server, your login, your token. The harness never logs in anywhere by itself.</p>
-        <pre className="scroll-thin mt-3 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-[11.5px] leading-relaxed text-slate-300">
+        <p className="mt-1 text-[16px] text-slate-500">One command. Your server, your login, your token. The harness never logs in anywhere by itself.</p>
+        <pre className="scroll-thin mt-3 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-[15px] leading-relaxed text-slate-300">
           <span className="text-slate-500"># 1. describe your MCP server (stdio or HTTP)</span>
           {'\n'}cp examples/mcp.http.example.json my-mcp.json
           {'\n'}
