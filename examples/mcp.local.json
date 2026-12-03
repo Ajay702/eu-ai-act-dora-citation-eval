@@ -1,0 +1,10 @@
+{
+  "name": "Local MCP server: baseline RAG (stdio)",
+  "transport": "stdio",
+  "command": "npx",
+  "args": ["tsx", "harness/mcp/mock-server.ts"],
+  "tool": "legal_research",
+  "arguments": { "query": "{{question}}" },
+  "concurrency": 4,
+  "timeoutMs": 30000
+}

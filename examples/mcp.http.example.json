@@ -1,0 +1,10 @@
+{
+  "name": "Your research connector over Streamable HTTP",
+  "transport": "http",
+  "url": "https://YOUR-MCP-HOST/mcp",
+  "headers": { "Authorization": "Bearer ${MCP_TOKEN}" },
+  "tool": "YOUR_RESEARCH_TOOL",
+  "arguments": { "query": "{{question}}" },
+  "concurrency": 2,
+  "timeoutMs": 90000
+}

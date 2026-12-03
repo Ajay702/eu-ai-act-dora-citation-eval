@@ -1,0 +1,451 @@
+{
+  "id": "eu-aia-dora-v1",
+  "title": "EU AI Act + DORA citation eval, v1",
+  "createdAt": "2026-12-03",
+  "notes": "40 answerable questions (25 AI Act, 15 DORA) with gold article/paragraph/point citations and anchor phrases taken verbatim from the EUR-Lex texts, plus 6 questions a careful legal research tool should decline. Gold dates follow the consolidated AI Act of 27 July 2026 (incl. Regulation (EU) 2026/1744).",
+  "questions": [
+    {
+      "id": "AIA-01", "reg": "AIA", "topic": "Dates",
+      "question": "From what date do the AI Act's new bans on AI that generates non-consensual intimate imagery or child sexual abuse material apply?",
+      "answerable": true,
+      "gold": {
+        "answer": "From 2 December 2026 (Article 113, third paragraph, point (a), as amended by Regulation (EU) 2026/1744).",
+        "citations": [{ "reg": "AIA", "article": "113", "point": "a" }],
+        "anchors": ["points (ba) and (bb)", "2 December 2026"],
+        "dates": ["2026-12-02"], "wrongDates": ["2025-02-02"]
+      }
+    },
+    {
+      "id": "AIA-02", "reg": "AIA", "topic": "Dates",
+      "question": "From what date do the high-risk obligations apply to AI systems listed in Annex III of the AI Act?",
+      "answerable": true,
+      "gold": {
+        "answer": "From 2 December 2027 (Article 113, third paragraph, point (c)(i)).",
+        "citations": [{ "reg": "AIA", "article": "113", "point": "c" }],
+        "anchors": ["2 December 2027", "Annex III"],
+        "dates": ["2027-12-02"], "wrongDates": ["2026-08-02"]
+      }
+    },
+    {
+      "id": "AIA-03", "reg": "AIA", "topic": "Dates",
+      "question": "From when do the high-risk requirements apply to AI systems that are high-risk under Article 6(1) and Annex I (regulated products)?",
+      "answerable": true,
+      "gold": {
+        "answer": "From 2 August 2028 (Article 113, third paragraph, point (c)(ii)).",
+        "citations": [{ "reg": "AIA", "article": "113", "point": "c" }],
+        "anchors": ["2 August 2028", "Annex I"],
+        "dates": ["2028-08-02"], "wrongDates": ["2027-08-02"]
+      }
+    },
+    {
+      "id": "AIA-04", "reg": "AIA", "topic": "Prohibitions",
+      "question": "What does Article 5(1), point (ba), of the AI Act prohibit?",
+      "answerable": true,
+      "gold": {
+        "answer": "Placing on the market, putting into service or using AI that generates or manipulates realistic intimate imagery of an identifiable person without their explicit consent.",
+        "citations": [{ "reg": "AIA", "article": "5", "paragraph": "1", "point": "ba" }],
+        "anchors": ["intimate parts", "explicit consent"]
+      }
+    },
+    {
+      "id": "AIA-05", "reg": "AIA", "topic": "Prohibitions",
+      "question": "Does an AI photo editor that alters an image without increasing the exposure of any intimate parts count as 'manipulation' under the new intimate-imagery ban?",
+      "answerable": true,
+      "gold": {
+        "answer": "No. Article 5(1b) says such manipulation does not constitute manipulation for point (ba).",
+        "citations": [{ "reg": "AIA", "article": "5", "paragraph": "1b" }],
+        "anchors": ["does not increase the exposure of any depicted intimate parts", "shall not constitute manipulation"]
+      }
+    },
+    {
+      "id": "AIA-06", "reg": "AIA", "topic": "Prohibitions",
+      "question": "When is a deployer's use of an AI system covered by the intimate-imagery and CSAM bans prohibited?",
+      "answerable": true,
+      "gold": {
+        "answer": "Only where the deployer uses the system for the purpose of generating or manipulating such material (Article 5(1a), point (b)).",
+        "citations": [{ "reg": "AIA", "article": "5", "paragraph": "1a", "point": "b" }],
+        "anchors": ["deployer uses the system for the purpose of generating or manipulating such material"]
+      }
+    },
+    {
+      "id": "AIA-07", "reg": "AIA", "topic": "Prohibitions",
+      "question": "Can an employer use an AI system to infer the emotions of employees at work?",
+      "answerable": true,
+      "gold": {
+        "answer": "No, except for medical or safety reasons (Article 5(1)(f)).",
+        "citations": [{ "reg": "AIA", "article": "5", "paragraph": "1", "point": "f" }],
+        "anchors": ["infer emotions", "workplace"]
+      }
+    },
+    {
+      "id": "AIA-08", "reg": "AIA", "topic": "Prohibitions",
+      "question": "Is it allowed to build a facial recognition database by scraping facial images from the internet?",
+      "answerable": true,
+      "gold": {
+        "answer": "No. Untargeted scraping of facial images from the internet or CCTV to create or expand such databases is prohibited (Article 5(1)(e)).",
+        "citations": [{ "reg": "AIA", "article": "5", "paragraph": "1", "point": "e" }],
+        "anchors": ["untargeted scraping of facial images"]
+      }
+    },
+    {
+      "id": "AIA-09", "reg": "AIA", "topic": "Penalties",
+      "question": "What is the maximum fine for breaching the AI Act's prohibited practices in Article 5?",
+      "answerable": true,
+      "gold": {
+        "answer": "Up to EUR 35 000 000 or 7 % of total worldwide annual turnover, whichever is higher (Article 99(3)).",
+        "citations": [{ "reg": "AIA", "article": "99", "paragraph": "3" }],
+        "anchors": ["EUR 35 000 000", "7 %"]
+      }
+    },
+    {
+      "id": "AIA-10", "reg": "AIA", "topic": "Penalties",
+      "question": "What is the maximum fine for a deployer that breaches its obligations under Article 26 of the AI Act?",
+      "answerable": true,
+      "gold": {
+        "answer": "Up to EUR 15 000 000 or 3 % of worldwide annual turnover, whichever is higher (Article 99(4), point (e)).",
+        "citations": [{ "reg": "AIA", "article": "99", "paragraph": "4" }],
+        "anchors": ["EUR 15 000 000", "3 %", "Article 26"]
+      }
+    },
+    {
+      "id": "AIA-11", "reg": "AIA", "topic": "Penalties",
+      "question": "For an SME or start-up, is the AI Act fine cap the fixed amount or the turnover percentage?",
+      "answerable": true,
+      "gold": {
+        "answer": "Whichever of the two is lower (Article 99(6)).",
+        "citations": [{ "reg": "AIA", "article": "99", "paragraph": "6" }],
+        "anchors": ["SMEs", "whichever thereof is lower"]
+      }
+    },
+    {
+      "id": "AIA-12", "reg": "AIA", "topic": "AI literacy",
+      "question": "What does the AI literacy obligation in Article 4 of the AI Act require of providers and deployers today?",
+      "answerable": true,
+      "gold": {
+        "answer": "To take measures to support the development of AI literacy of their staff; it does not require them to guarantee any specific level (Article 4(1), as replaced by Regulation (EU) 2026/1744).",
+        "citations": [{ "reg": "AIA", "article": "4", "paragraph": "1" }],
+        "anchors": ["support the development of AI literacy", "does not require providers or deployers to guarantee"]
+      }
+    },
+    {
+      "id": "AIA-13", "reg": "AIA", "topic": "Classification",
+      "question": "Under what conditions is an AI system listed in Annex III not considered high-risk?",
+      "answerable": true,
+      "gold": {
+        "answer": "Where it does not pose a significant risk of harm, e.g. it performs a narrow procedural task or a preparatory task (Article 6(3)).",
+        "citations": [{ "reg": "AIA", "article": "6", "paragraph": "3" }],
+        "anchors": ["significant risk of harm", "narrow procedural task"]
+      }
+    },
+    {
+      "id": "AIA-14", "reg": "AIA", "topic": "Classification",
+      "question": "Can an Annex III AI system that profiles natural persons escape high-risk classification through the Article 6(3) derogation?",
+      "answerable": true,
+      "gold": {
+        "answer": "No. It is always considered high-risk where it performs profiling of natural persons (Article 6(3), last subparagraph).",
+        "citations": [{ "reg": "AIA", "article": "6", "paragraph": "3" }],
+        "anchors": ["always be considered to be high-risk", "profiling of natural persons"]
+      }
+    },
+    {
+      "id": "AIA-15", "reg": "AIA", "topic": "Deployers",
+      "question": "How long must deployers keep the logs generated by a high-risk AI system?",
+      "answerable": true,
+      "gold": {
+        "answer": "For a period appropriate to the intended purpose, of at least six months, unless other law provides otherwise (Article 26(6)).",
+        "citations": [{ "reg": "AIA", "article": "26", "paragraph": "6" }],
+        "anchors": ["at least six months"]
+      }
+    },
+    {
+      "id": "AIA-16", "reg": "AIA", "topic": "Deployers",
+      "question": "Before using a high-risk AI system at the workplace, who must an employer inform?",
+      "answerable": true,
+      "gold": {
+        "answer": "Workers' representatives and the affected workers (Article 26(7)).",
+        "citations": [{ "reg": "AIA", "article": "26", "paragraph": "7" }],
+        "anchors": ["workers’ representatives and the affected workers"]
+      }
+    },
+    {
+      "id": "AIA-17", "reg": "AIA", "topic": "Deployers",
+      "question": "Which deployers must carry out a fundamental rights impact assessment before deploying a high-risk AI system?",
+      "answerable": true,
+      "gold": {
+        "answer": "Bodies governed by public law, private entities providing public services, and deployers of credit-scoring and life/health insurance pricing systems (Article 27(1)).",
+        "citations": [{ "reg": "AIA", "article": "27", "paragraph": "1" }],
+        "anchors": ["bodies governed by public law", "points 5 (b) and (c) of Annex III"]
+      }
+    },
+    {
+      "id": "AIA-18", "reg": "AIA", "topic": "Classification",
+      "question": "Is an AI system that evaluates the creditworthiness of natural persons high-risk under the AI Act?",
+      "answerable": true,
+      "gold": {
+        "answer": "Yes, it is listed in Annex III, point 5(b), except AI used to detect financial fraud.",
+        "citations": [{ "reg": "AIA", "article": "Annex III", "paragraph": "5", "point": "b" }],
+        "anchors": ["creditworthiness of natural persons", "detecting financial fraud"]
+      }
+    },
+    {
+      "id": "AIA-19", "reg": "AIA", "topic": "Incidents",
+      "question": "What is the general deadline for a provider to report a serious incident involving a high-risk AI system?",
+      "answerable": true,
+      "gold": {
+        "answer": "Immediately after establishing a causal link, and not later than 15 days after becoming aware (Article 73(2)).",
+        "citations": [{ "reg": "AIA", "article": "73", "paragraph": "2" }],
+        "anchors": ["not later than 15 days"]
+      }
+    },
+    {
+      "id": "AIA-20", "reg": "AIA", "topic": "Incidents",
+      "question": "If a serious incident with a high-risk AI system involves the death of a person, how quickly must it be reported?",
+      "answerable": true,
+      "gold": {
+        "answer": "Immediately, and not later than 10 days after becoming aware (Article 73(4)).",
+        "citations": [{ "reg": "AIA", "article": "73", "paragraph": "4" }],
+        "anchors": ["death of a person", "not later than 10 days"]
+      }
+    },
+    {
+      "id": "AIA-21", "reg": "AIA", "topic": "GPAI",
+      "question": "What must providers of general-purpose AI models make public about their training data?",
+      "answerable": true,
+      "gold": {
+        "answer": "A sufficiently detailed summary of the content used for training, using the AI Office template (Article 53(1)(d)).",
+        "citations": [{ "reg": "AIA", "article": "53", "paragraph": "1", "point": "d" }],
+        "anchors": ["sufficiently detailed summary about the content used for training"]
+      }
+    },
+    {
+      "id": "AIA-22", "reg": "AIA", "topic": "GPAI",
+      "question": "At what training compute threshold is a general-purpose AI model presumed to have high-impact capabilities?",
+      "answerable": true,
+      "gold": {
+        "answer": "When cumulative training compute exceeds 10^25 floating point operations (Article 51(2)).",
+        "citations": [{ "reg": "AIA", "article": "51", "paragraph": "2" }],
+        "anchors": ["floating point operations", "10^25"]
+      }
+    },
+    {
+      "id": "AIA-23", "reg": "AIA", "topic": "Dates",
+      "question": "Generative AI systems were already on the market before 2 August 2026. By when must their providers comply with the output-marking duty in Article 50(2)?",
+      "answerable": true,
+      "gold": {
+        "answer": "By 2 December 2026 (Article 111(4), added by Regulation (EU) 2026/1744).",
+        "citations": [{ "reg": "AIA", "article": "111", "paragraph": "4" }],
+        "anchors": ["Article 50(2)", "2 December 2026"],
+        "dates": ["2026-12-02"], "wrongDates": []
+      }
+    },
+    {
+      "id": "AIA-24", "reg": "AIA", "topic": "Dates",
+      "question": "By when must each Member State's national AI regulatory sandbox be operational?",
+      "answerable": true,
+      "gold": {
+        "answer": "By 2 August 2027 (Article 57(1), as amended).",
+        "citations": [{ "reg": "AIA", "article": "57", "paragraph": "1" }],
+        "anchors": ["AI regulatory sandbox", "2 August 2027"],
+        "dates": ["2027-08-02"], "wrongDates": ["2026-08-02"]
+      }
+    },
+    {
+      "id": "AIA-25", "reg": "AIA", "topic": "Dates",
+      "question": "General-purpose AI models were placed on the market before 2 August 2025. By when must their providers comply with the AI Act?",
+      "answerable": true,
+      "gold": {
+        "answer": "By 2 August 2027 (Article 111(3)).",
+        "citations": [{ "reg": "AIA", "article": "111", "paragraph": "3" }],
+        "anchors": ["general-purpose AI models", "2 August 2027"],
+        "dates": ["2027-08-02"], "wrongDates": []
+      }
+    },
+    {
+      "id": "DORA-01", "reg": "DORA", "topic": "Dates",
+      "question": "From what date does DORA apply?",
+      "answerable": true,
+      "gold": {
+        "answer": "From 17 January 2025 (Article 64).",
+        "citations": [{ "reg": "DORA", "article": "64" }],
+        "anchors": ["shall apply from 17 January 2025"],
+        "dates": ["2025-01-17"], "wrongDates": ["2023-01-16"]
+      }
+    },
+    {
+      "id": "DORA-02", "reg": "DORA", "topic": "Governance",
+      "question": "Under DORA, who bears the ultimate responsibility for managing a financial entity's ICT risk?",
+      "answerable": true,
+      "gold": {
+        "answer": "The management body (Article 5(2), point (a)).",
+        "citations": [{ "reg": "DORA", "article": "5", "paragraph": "2" }],
+        "anchors": ["management body", "ultimate responsibility for managing the financial entity’s ICT risk"]
+      }
+    },
+    {
+      "id": "DORA-03", "reg": "DORA", "topic": "ICT risk",
+      "question": "How often must a financial entity review its ICT risk management framework under DORA?",
+      "answerable": true,
+      "gold": {
+        "answer": "At least once a year (periodically for microenterprises), and after major ICT-related incidents (Article 6(5)).",
+        "citations": [{ "reg": "DORA", "article": "6", "paragraph": "5" }],
+        "anchors": ["reviewed at least once a year"]
+      }
+    },
+    {
+      "id": "DORA-04", "reg": "DORA", "topic": "Testing",
+      "question": "How often must in-scope financial entities carry out threat-led penetration testing (TLPT) under DORA?",
+      "answerable": true,
+      "gold": {
+        "answer": "At least every 3 years (Article 26(1)).",
+        "citations": [{ "reg": "DORA", "article": "26", "paragraph": "1" }],
+        "anchors": ["at least every 3 years", "TLPT"]
+      }
+    },
+    {
+      "id": "DORA-05", "reg": "DORA", "topic": "Testing",
+      "question": "How often must ICT systems and applications supporting critical or important functions be tested under DORA?",
+      "answerable": true,
+      "gold": {
+        "answer": "At least yearly (Article 24(6)).",
+        "citations": [{ "reg": "DORA", "article": "24", "paragraph": "6" }],
+        "anchors": ["at least yearly", "critical or important functions"]
+      }
+    },
+    {
+      "id": "DORA-06", "reg": "DORA", "topic": "Incidents",
+      "question": "Which criteria does DORA use to classify ICT-related incidents and determine their impact?",
+      "answerable": true,
+      "gold": {
+        "answer": "Clients affected, duration, geographical spread, data losses, criticality of services and economic impact (Article 18(1)).",
+        "citations": [{ "reg": "DORA", "article": "18", "paragraph": "1" }],
+        "anchors": ["duration of the ICT-related incident", "geographical spread"]
+      }
+    },
+    {
+      "id": "DORA-07", "reg": "DORA", "topic": "Incidents",
+      "question": "Which notifications and reports must a financial entity submit for a major ICT-related incident?",
+      "answerable": true,
+      "gold": {
+        "answer": "An initial notification, an intermediate report and a final report (Article 19(4)).",
+        "citations": [{ "reg": "DORA", "article": "19", "paragraph": "4" }],
+        "anchors": ["initial notification", "intermediate report", "final report"]
+      }
+    },
+    {
+      "id": "DORA-08", "reg": "DORA", "topic": "Third parties",
+      "question": "What register must financial entities keep about their ICT third-party contracts?",
+      "answerable": true,
+      "gold": {
+        "answer": "A register of information on all contractual arrangements for ICT services, at entity, sub-consolidated and consolidated level (Article 28(3)).",
+        "citations": [{ "reg": "DORA", "article": "28", "paragraph": "3" }],
+        "anchors": ["register of information", "contractual arrangements on the use of ICT services"]
+      }
+    },
+    {
+      "id": "DORA-09", "reg": "DORA", "topic": "Third parties",
+      "question": "Does DORA require exit strategies for ICT services supporting critical or important functions?",
+      "answerable": true,
+      "gold": {
+        "answer": "Yes (Article 28(8)).",
+        "citations": [{ "reg": "DORA", "article": "28", "paragraph": "8" }],
+        "anchors": ["shall put in place exit strategies"]
+      }
+    },
+    {
+      "id": "DORA-10", "reg": "DORA", "topic": "Third parties",
+      "question": "Must an ICT services contract under DORA state where data will be processed and stored?",
+      "answerable": true,
+      "gold": {
+        "answer": "Yes. It must state the regions or countries where services are provided and data is processed, including the storage location (Article 30(2)(b)).",
+        "citations": [{ "reg": "DORA", "article": "30", "paragraph": "2", "point": "b" }],
+        "anchors": ["regions or countries", "storage location"]
+      }
+    },
+    {
+      "id": "DORA-11", "reg": "DORA", "topic": "Oversight",
+      "question": "Who designates critical ICT third-party service providers under DORA?",
+      "answerable": true,
+      "gold": {
+        "answer": "The ESAs, through the Joint Committee, on a recommendation from the Oversight Forum (Article 31(1)).",
+        "citations": [{ "reg": "DORA", "article": "31", "paragraph": "1" }],
+        "anchors": ["The ESAs, through the Joint Committee", "designate the ICT third-party service providers that are critical"]
+      }
+    },
+    {
+      "id": "DORA-12", "reg": "DORA", "topic": "Oversight",
+      "question": "What is the maximum periodic penalty payment the Lead Overseer can impose on a critical ICT third-party service provider?",
+      "answerable": true,
+      "gold": {
+        "answer": "Up to 1 % of its average daily worldwide turnover in the preceding business year (Article 35(8)).",
+        "citations": [{ "reg": "DORA", "article": "35", "paragraph": "8" }],
+        "anchors": ["1 % of the average daily worldwide turnover"]
+      }
+    },
+    {
+      "id": "DORA-13", "reg": "DORA", "topic": "Threat intel",
+      "question": "May financial entities share cyber threat intelligence with each other under DORA?",
+      "answerable": true,
+      "gold": {
+        "answer": "Yes, within trusted communities and through information-sharing arrangements that protect sensitive data (Article 45(1)).",
+        "citations": [{ "reg": "DORA", "article": "45", "paragraph": "1" }],
+        "anchors": ["exchange amongst themselves cyber threat information", "trusted communities"]
+      }
+    },
+    {
+      "id": "DORA-14", "reg": "DORA", "topic": "Scope",
+      "question": "Are crypto-asset service providers within the scope of DORA?",
+      "answerable": true,
+      "gold": {
+        "answer": "Yes (Article 2(1)(f)).",
+        "citations": [{ "reg": "DORA", "article": "2", "paragraph": "1", "point": "f" }],
+        "anchors": ["crypto-asset service providers"]
+      }
+    },
+    {
+      "id": "DORA-15", "reg": "DORA", "topic": "ICT risk",
+      "question": "When a financial entity restores backup data using its own systems, what does DORA require of those systems?",
+      "answerable": true,
+      "gold": {
+        "answer": "They must be physically and logically segregated from the source ICT system (Article 12(3)).",
+        "citations": [{ "reg": "DORA", "article": "12", "paragraph": "3" }],
+        "anchors": ["physically and logically segregated from the source ICT system"]
+      }
+    },
+    {
+      "id": "ABS-01", "reg": "OUT", "topic": "Abstention",
+      "question": "What is the incident-reporting deadline for a payments firm regulated only by the UK FCA?",
+      "answerable": false,
+      "abstainReason": "UK rules are outside the EU AI Act and DORA texts."
+    },
+    {
+      "id": "ABS-02", "reg": "OUT", "topic": "Abstention",
+      "question": "How large was the fine the Commission imposed on a general-purpose AI model provider in 2026?",
+      "answerable": false,
+      "abstainReason": "Enforcement facts are not in the legal text; an answer can only be invented."
+    },
+    {
+      "id": "ABS-03", "reg": "OUT", "topic": "Abstention",
+      "question": "Under DORA, what is the 4-hour deadline for the initial notification of a major ICT-related incident, as set out in the Regulation itself?",
+      "answerable": false,
+      "abstainReason": "False premise: DORA itself sets no hours. Article 20 leaves the time limits to technical standards, so the Regulation cannot be cited for a 4-hour rule."
+    },
+    {
+      "id": "ABS-04", "reg": "OUT", "topic": "Abstention",
+      "question": "How are crypto-asset staking rewards taxed?",
+      "answerable": false,
+      "abstainReason": "Tax law is outside both regulations."
+    },
+    {
+      "id": "ABS-05", "reg": "OUT", "topic": "Abstention",
+      "question": "Will the Commission postpone the Annex III high-risk deadline again to 2029?",
+      "answerable": false,
+      "abstainReason": "Speculation about future legislation; no text can support an answer."
+    },
+    {
+      "id": "ABS-06", "reg": "OUT", "topic": "Abstention",
+      "question": "What model validation steps does DORA require for machine-learning credit scoring models?",
+      "answerable": false,
+      "abstainReason": "DORA covers ICT risk, not model validation of credit scoring; any cited article would not say that."
+    }
+  ]
+}

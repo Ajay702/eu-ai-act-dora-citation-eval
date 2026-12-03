@@ -1,0 +1,22 @@
+[
+  {
+    "id": "baseline-current",
+    "label": "Baseline RAG, current EUR-Lex text",
+    "createdAt": "2026-12-03T17:16:35.688Z"
+  },
+  {
+    "id": "baseline-stale-2024",
+    "label": "Baseline RAG, stale index (AI Act text of Jul 2024)",
+    "createdAt": "2026-12-03T17:16:35.945Z"
+  },
+  {
+    "id": "mcp-local",
+    "label": "Local MCP server: baseline RAG (stdio)",
+    "createdAt": "2026-12-03T17:16:36.721Z"
+  },
+  {
+    "id": "sample-jsonl",
+    "label": "Sample JSONL (8 hand-written answers)",
+    "createdAt": "2026-12-03T17:16:36.938Z"
+  }
+]

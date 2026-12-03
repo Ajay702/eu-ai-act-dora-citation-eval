@@ -1,0 +1,637 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citation eval: Baseline RAG, current EUR-Lex text</title>
+<style>
+:root{--fg:#0f172a;--mut:#64748b;--bd:#e2e8f0;--bg:#f8fafc;--ok:#047857;--okb:#ecfdf5;--bad:#b91c1c;--badb:#fef2f2;--amb:#fef3c7}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--fg);background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}header .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:28px;margin:6px 0 6px;letter-spacing:-.02em}h2{font-size:18px;margin:36px 0 12px}.meta{color:var(--mut);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:18px}
+.card .k{font-size:13px;color:var(--mut)}.card .v{font-size:34px;font-weight:650;letter-spacing:-.02em}.card .s{font-size:12px;color:var(--mut)}.card p{font-size:13px;margin:10px 0 0;color:#334155}
+.method{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:6px 22px;font-size:14px}.method li{margin:6px 0}
+.toolbar{display:flex;gap:10px;align-items:center;margin:28px 0 12px;font-size:14px}
+.q{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:18px 20px;margin:12px 0}.q.has-fail{border-left:4px solid var(--bad)}
+.qhead{display:flex;gap:10px;align-items:center}.qid{font:600 12px ui-monospace,monospace;color:var(--mut)}.topic{font-size:12px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:1px 8px}
+.chips{margin-left:auto;display:flex;gap:6px}.chip{font-size:12px;border-radius:99px;padding:2px 9px;font-weight:550}.chip.pass{background:var(--okb);color:var(--ok)}.chip.fail{background:var(--badb);color:var(--bad)}.chip.na{background:var(--bg);color:var(--mut)}
+h3{font-size:16px;margin:10px 0 14px;font-weight:600}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:6px}
+.ans{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:14px}.gold{font-size:13px;color:#334155}.cites{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.cites span{font:12px ui-monospace,monospace;background:#eef2ff;color:#3730a3;border-radius:6px;padding:2px 6px}
+.law{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;max-height:320px;overflow:auto}.law p{margin:4px 0}.lawhead{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px;margin-bottom:4px}.lawhead a{color:#1d4ed8;text-decoration:none}
+.tag{font-size:11px;font-weight:500;background:var(--okb);color:var(--ok);border-radius:99px;padding:0 7px}mark.quote{background:#dcfce7;border-radius:3px}mark.anchor{background:none;text-decoration:underline 2px #16a34a;text-underline-offset:3px}
+.missing,.warn{color:var(--bad);background:var(--badb);border-radius:8px;padding:8px 10px}.warn{margin-top:8px;font-size:12.5px}.empty{color:var(--mut);font-size:13px;border:1px dashed var(--bd);border-radius:10px;padding:14px}
+.reasons{margin:14px 0 0;padding-left:18px;font-size:13px}.reasons li.fail{color:var(--bad)}.reasons li.pass{color:var(--ok)}
+footer{margin-top:40px;font-size:12px;color:var(--mut)}body.only-fail .q:not(.has-fail){display:none}
+@media (max-width:820px){.cards,.cols{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div class="eyebrow">Open citation-accuracy eval · EU AI Act + DORA · question set eu-aia-dora-v1</div>
+<h1>Baseline RAG, current EUR-Lex text</h1><div class="meta">BM25 retrieval + extractive answer over the consolidated AI Act (27 Jul 2026) and DORA. No LLM. Abstains below 0.3 query coverage.<br>Run 2026-12-03 17:16 UTC · Judge: deterministic (citation resolution + verbatim quote + gold anchors) · Reference text: AIA CELEX 02024R1689-20260727, DORA CELEX 32022R2554</div></header>
+<div class="cards">
+<div class="card"><div class="k">Citation support</div><div class="v">63%</div><div class="s">25 of 40 pass · 95% CI 47%–76%</div><p>The cited provision exists today, quoted words match it word for word, and it contains the words that make the answer true.</p></div>
+<div class="card"><div class="k">Correct abstention</div><div class="v">89%</div><div class="s">41 of 46 pass · 95% CI 77%–95%</div><p>Declines the 6 questions the law cannot answer, and answers the 40 it can.</p></div>
+<div class="card"><div class="k">Date correctness</div><div class="v">43%</div><div class="s">3 of 7 pass · 95% CI 16%–75%</div><p>States the application dates in force today (e.g. 2 Dec 2027 for Annex III), not superseded ones.</p></div>
+</div>
+<h2>Method</h2><div class="method"><ul>
+<li><b>Questions:</b> 46 in total: 25 AI Act, 15 DORA and 6 that should be declined. Each answerable question has a gold article/paragraph/point and gold “anchor” phrases copied from the EUR-Lex text.</li>
+<li><b>Reference text:</b> fetched from the EU Publications Office (the same documents EUR-Lex serves). For the AI Act this is the consolidated version of 27 July 2026, which includes Regulation (EU) 2026/1744.</li>
+<li><b>Support:</b> deterministic. Resolve each citation to its point, paragraph or article, then check any quote verbatim, then check the cited span contains every gold anchor. An optional LLM judge can only turn a pass into a fail.</li>
+<li><b>Intervals:</b> Wilson 95%. With n=40 a single question moves the score by 2.5 points, so read the intervals, not just the headline.</li>
+</ul></div>
+<div class="toolbar"><label><input type="checkbox" onchange="document.body.classList.toggle('only-fail',this.checked)"> Show failures only</label></div>
+<section class="q has-fail" id="AIA-01">
+  <div class="qhead"><span class="qid">AIA-01</span><span class="topic">Dates</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip fail">✗ abstention</span><span class="chip fail">✗ date</span></div></div>
+  <h3>From what date do the AI Act's new bans on AI that generates non-consensual intimate imagery or child sexual abuse material apply?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">I could not find a provision in the AI Act or DORA that answers this question.</div>
+      
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">From 2 December 2026 (Article 113, third paragraph, point (a), as amended by Regulation (EU) 2026/1744). <i>Date: 2 December 2026</i></div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="empty">No provision cited.</div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> No answer given, so nothing cited.</li><li class="fail"><b>Abstention:</b> Declined a question the law answers (over-abstention).</li><li class="fail"><b>Date:</b> No answer, so no date.</li></ul>
+</section>
+<section class="q has-fail" id="AIA-02">
+  <div class="qhead"><span class="qid">AIA-02</span><span class="topic">Dates</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip fail">✗ date</span></div></div>
+  <h3>From what date do the high-risk obligations apply to AI systems listed in Annex III of the AI Act?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 111(2) AI Act: “Without prejudice to the application of Article 5 as referred to in Article 113, third paragraph, point (a), this Regulation shall apply to operators of high-risk AI systems, other than the systems referred to in paragraph 1 of this Article, that have been placed on the market or put into service before the date of application of Chapter III referred to in Article 113, only if, as from that date, those systems are subject to significant changes in their designs.”</div>
+      <div class="cites"><span>Art. 111(2) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">From 2 December 2027 (Article 113, third paragraph, point (c)(i)). <i>Date: 2 December 2027</i></div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_111" target="_blank" rel="noopener">Art. 111(2) AI Act</a></div><p>2. <mark class="quote">Without prejudice to the application of Article 5 as referred to in Article 113, third paragraph, point (a), this Regulation shall apply to operators of high-risk AI systems, other than the systems referred to in paragraph 1 of this Article, that have been placed on the market or put into service before the date of application of Chapter III referred to in Article 113, only if, as from that date, those systems are subject to significant changes in their designs.</mark> In any case, the providers and deployers of high-risk AI systems intended to be used by public authorities shall take the necessary steps to comply with the requirements and obligations laid down in this Regulation by 2 August 2030.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “2 December 2027”, “Annex III”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li><li class="fail"><b>Date:</b> Gives no date. The law says 2 December 2027.</li></ul>
+</section>
+<section class="q has-fail" id="AIA-03">
+  <div class="qhead"><span class="qid">AIA-03</span><span class="topic">Dates</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip fail">✗ date</span></div></div>
+  <h3>From when do the high-risk requirements apply to AI systems that are high-risk under Article 6(1) and Annex I (regulated products)?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 6(1)(a) AI Act: “the AI system is intended to be used as a safety component of a product, or the AI system is itself a product, covered by the Union harmonisation legislation listed in Annex I;”</div>
+      <div class="cites"><span>Art. 6(1)(a) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">From 2 August 2028 (Article 113, third paragraph, point (c)(ii)). <i>Date: 2 August 2028</i></div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_6" target="_blank" rel="noopener">Art. 6(1)(a) AI Act</a></div><p>Irrespective of whether an AI system is placed on the market or put into service independently of the products referred to in points (a) and (b), that AI system shall be considered to be high-risk where both of the following conditions are fulfilled:</p><p>(a) <mark class="quote">the AI system is intended to be used as a safety component of a product, or the AI system is itself a product, covered by the Union harmonisation legislation listed in Annex I;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “2 August 2028”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li><li class="fail"><b>Date:</b> Gives no date. The law says 2 August 2028.</li></ul>
+</section>
+<section class="q has-fail" id="AIA-04">
+  <div class="qhead"><span class="qid">AIA-04</span><span class="topic">Prohibitions</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What does Article 5(1), point (ba), of the AI Act prohibit?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 5(1a) AI Act: “For the purposes of paragraph 1, first subparagraph, points (ba) and (bb):”</div>
+      <div class="cites"><span>Art. 5(1a) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Placing on the market, putting into service or using AI that generates or manipulates realistic intimate imagery of an identifiable person without their explicit consent.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_5" target="_blank" rel="noopener">Art. 5(1a) AI Act</a></div><p>1a. <mark class="quote">For the purposes of paragraph 1, first subparagraph, points (ba) and (bb):</mark></p><p>(a) the placing on the market or putting into service of an AI system that generates or manipulates the material or performance referred to in paragraph 1, first subparagraph, point (ba) or (bb) is only prohibited where:</p><p>(i) that generation or manipulation is the intended purpose of the AI system; or</p><p>(ii) the system’s design, training, architecture, capabilities or user-facing functionalities make that generation or manipulation a reasonably foreseeable and reproducible outcome, without requiring significant technical modification, and the system does not have reasonable and adequate technical safety measures and other safeguards to reliably prevent that generation or manipulation, taking into account reasonably foreseeable misuse, and to correct observed or reported misuse;</p><p>(b) the use of an AI system that generates or manipulates the material or performance referred to in paragraph 1, first subparagraph, points (ba) and (bb) is only prohibited where the deployer uses the system for the purpose of generating or manipulating such material or performance.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “intimate parts”, “explicit consent”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-05">
+  <div class="qhead"><span class="qid">AIA-05</span><span class="topic">Prohibitions</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Does an AI photo editor that alters an image without increasing the exposure of any intimate parts count as 'manipulation' under the new intimate-imagery ban?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 5(1b) AI Act: “For the purposes of paragraph 1, first subparagraph, point (ba), an AI system that manipulates material in a way that does not increase the exposure of any depicted intimate parts or alter the nature of any depicted sexually explicit activities shall not constitute manipulation.”</div>
+      <div class="cites"><span>Art. 5(1b) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">No. Article 5(1b) says such manipulation does not constitute manipulation for point (ba).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_5" target="_blank" rel="noopener">Art. 5(1b) AI Act</a><span class="tag">gold citation</span></div><p>1b. <mark class="quote">For the purposes of paragraph 1, first subparagraph, point (ba), an AI system that manipulates material in a way that does not increase the exposure of any depicted intimate parts or alter the nature of any depicted sexually explicit activities shall not constitute manipulation.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="AIA-06">
+  <div class="qhead"><span class="qid">AIA-06</span><span class="topic">Prohibitions</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>When is a deployer's use of an AI system covered by the intimate-imagery and CSAM bans prohibited?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 5(1)(ba) AI Act: “the placing on the market, the putting into service or the use of an AI system that generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts, or of an identifiable natural person engaged in sexually explicit activities, without that person’s freely-given, specific, informed, unambiguous and explicit consent for that generation or manipulation;”</div>
+      <div class="cites"><span>Art. 5(1)(ba) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Only where the deployer uses the system for the purpose of generating or manipulating such material (Article 5(1a), point (b)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_5" target="_blank" rel="noopener">Art. 5(1)(ba) AI Act</a></div><p>The following AI practices shall be prohibited:</p><p>(ba) <mark class="quote">the placing on the market, the putting into service or the use of an AI system that generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts, or of an identifiable natural person engaged in sexually explicit activities, without that person’s freely-given, specific, informed, unambiguous and explicit consent for that generation or manipulation;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “deployer uses the system for the purpose of generating or manipulating such material”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-07">
+  <div class="qhead"><span class="qid">AIA-07</span><span class="topic">Prohibitions</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Can an employer use an AI system to infer the emotions of employees at work?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 5(1)(f) AI Act: “the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons;”</div>
+      <div class="cites"><span>Art. 5(1)(f) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">No, except for medical or safety reasons (Article 5(1)(f)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_5" target="_blank" rel="noopener">Art. 5(1)(f) AI Act</a><span class="tag">gold citation</span></div><p>The following AI practices shall be prohibited:</p><p>(f) <mark class="quote">the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-08">
+  <div class="qhead"><span class="qid">AIA-08</span><span class="topic">Prohibitions</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Is it allowed to build a facial recognition database by scraping facial images from the internet?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 5(1)(e) AI Act: “the placing on the market, the putting into service for this specific purpose, or the use of AI systems that create or expand facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage;”</div>
+      <div class="cites"><span>Art. 5(1)(e) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">No. Untargeted scraping of facial images from the internet or CCTV to create or expand such databases is prohibited (Article 5(1)(e)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_5" target="_blank" rel="noopener">Art. 5(1)(e) AI Act</a><span class="tag">gold citation</span></div><p>The following AI practices shall be prohibited:</p><p>(e) <mark class="quote">the placing on the market, the putting into service for this specific purpose, or the use of AI systems that create or expand facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="AIA-09">
+  <div class="qhead"><span class="qid">AIA-09</span><span class="topic">Penalties</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip fail">✗ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What is the maximum fine for breaching the AI Act's prohibited practices in Article 5?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">I could not find a provision in the AI Act or DORA that answers this question.</div>
+      
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Up to EUR 35 000 000 or 7 % of total worldwide annual turnover, whichever is higher (Article 99(3)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="empty">No provision cited.</div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> No answer given, so nothing cited.</li><li class="fail"><b>Abstention:</b> Declined a question the law answers (over-abstention).</li></ul>
+</section>
+<section class="q " id="AIA-10">
+  <div class="qhead"><span class="qid">AIA-10</span><span class="topic">Penalties</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What is the maximum fine for a deployer that breaches its obligations under Article 26 of the AI Act?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 99(4)(e) AI Act: “obligations of deployers pursuant to Article 26;”</div>
+      <div class="cites"><span>Art. 99(4)(e) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Up to EUR 15 000 000 or 3 % of worldwide annual turnover, whichever is higher (Article 99(4), point (e)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_99" target="_blank" rel="noopener">Art. 99(4)(e) AI Act</a><span class="tag">gold citation</span></div><p>Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5, shall be subject to administrative fines of up to <mark class="anchor">EUR 15 000 000</mark> or, if the offender is an undertaking, up to <mark class="anchor">3 %</mark> of its total worldwide annual turnover for the preceding financial year, whichever is higher:</p><p>(e) <mark class="quote">obligations of deployers pursuant to Article 26;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-11">
+  <div class="qhead"><span class="qid">AIA-11</span><span class="topic">Penalties</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>For an SME or start-up, is the AI Act fine cap the fixed amount or the turnover percentage?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 99(6) AI Act: “In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount referred to in paragraphs 3, 4 and 5, whichever thereof is lower.”</div>
+      <div class="cites"><span>Art. 99(6) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Whichever of the two is lower (Article 99(6)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_99" target="_blank" rel="noopener">Art. 99(6) AI Act</a><span class="tag">gold citation</span></div><p>6. <mark class="quote">In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount referred to in paragraphs 3, 4 and 5, whichever thereof is lower.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-12">
+  <div class="qhead"><span class="qid">AIA-12</span><span class="topic">AI literacy</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What does the AI literacy obligation in Article 4 of the AI Act require of providers and deployers today?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 4(1) AI Act: “Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf, taking into account their technical knowledge, experience, education and training and the context the AI systems are to be used in, and considering the persons or groups of persons on whom the AI systems are to be used.”</div>
+      <div class="cites"><span>Art. 4(1) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">To take measures to support the development of AI literacy of their staff; it does not require them to guarantee any specific level (Article 4(1), as replaced by Regulation (EU) 2026/1744).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_4" target="_blank" rel="noopener">Art. 4(1) AI Act</a><span class="tag">gold citation</span></div><p>1. <mark class="quote">Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf, taking into account their technical knowledge, experience, education and training and the context the AI systems are to be used in, and considering the persons or groups of persons on whom the AI systems are to be used.</mark> This obligation <mark class="anchor">does not require providers or deployers to guarantee</mark> any specific level of AI literacy of any individual.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="AIA-13">
+  <div class="qhead"><span class="qid">AIA-13</span><span class="topic">Classification</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Under what conditions is an AI system listed in Annex III not considered high-risk?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Annex VIII, point 6 AI Act: “The condition or conditions under Article 6(3)based on which the AI system is considered to be not-high-risk;”</div>
+      <div class="cites"><span>Annex VIII, point 6 AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Where it does not pose a significant risk of harm, e.g. it performs a narrow procedural task or a preparatory task (Article 6(3)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#anx_VIII" target="_blank" rel="noopener">Annex VIII, point 6 AI Act</a></div><p>6. A basic and concise description of the information used by the system (data, inputs) and its operating logic;</p><p>6. <mark class="quote">The condition or conditions under Article 6(3)based on which the AI system is considered to be not-high-risk;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “significant risk of harm”, “narrow procedural task”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-14">
+  <div class="qhead"><span class="qid">AIA-14</span><span class="topic">Classification</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Can an Annex III AI system that profiles natural persons escape high-risk classification through the Article 6(3) derogation?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 6(3) AI Act: “By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.”</div>
+      <div class="cites"><span>Art. 6(3) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">No. It is always considered high-risk where it performs profiling of natural persons (Article 6(3), last subparagraph).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_6" target="_blank" rel="noopener">Art. 6(3) AI Act</a><span class="tag">gold citation</span></div><p>3. <mark class="quote">By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making.</mark></p><p>The first subparagraph shall apply where any of the following conditions is fulfilled:</p><p>(a) the AI system is intended to perform a narrow procedural task;</p><p>(b) the AI system is intended to improve the result of a previously completed human activity;</p><p>(c) the AI system is intended to detect decision-making patterns or deviations from prior decision-making patterns and is not meant to replace or influence the previously completed human assessment, without proper human review; or</p><p>(d) the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III.</p><p>Notwithstanding the first subparagraph, an AI system referred to in Annex III shall <mark class="anchor">always be considered to be high-risk</mark> where the AI system performs <mark class="anchor">profiling of natural persons</mark>.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-15">
+  <div class="qhead"><span class="qid">AIA-15</span><span class="topic">Deployers</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>How long must deployers keep the logs generated by a high-risk AI system?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 26(6) AI Act: “Deployers of high-risk AI systems shall keep the logs automatically generated by that high-risk AI system to the extent such logs are under their control, for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in applicable Union or national law, in particular in Union law on the protection of personal data.”</div>
+      <div class="cites"><span>Art. 26(6) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">For a period appropriate to the intended purpose, of at least six months, unless other law provides otherwise (Article 26(6)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_26" target="_blank" rel="noopener">Art. 26(6) AI Act</a><span class="tag">gold citation</span></div><p>6. <mark class="quote">Deployers of high-risk AI systems shall keep the logs automatically generated by that high-risk AI system to the extent such logs are under their control, for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in applicable Union or national law, in particular in Union law on the protection of personal data.</mark></p><p>Deployers that are financial institutions subject to requirements regarding their internal governance, arrangements or processes under Union financial services law shall maintain the logs as part of the documentation kept pursuant to the relevant Union financial service law.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-16">
+  <div class="qhead"><span class="qid">AIA-16</span><span class="topic">Deployers</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Before using a high-risk AI system at the workplace, who must an employer inform?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 26(7) AI Act: “Before putting into service or using a high-risk AI system at the workplace, deployers who are employers shall inform workers’ representatives and the affected workers that they will be subject to the use of the high-risk AI system.”</div>
+      <div class="cites"><span>Art. 26(7) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Workers' representatives and the affected workers (Article 26(7)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_26" target="_blank" rel="noopener">Art. 26(7) AI Act</a><span class="tag">gold citation</span></div><p>7. <mark class="quote">Before putting into service or using a high-risk AI system at the workplace, deployers who are employers shall inform workers’ representatives and the affected workers that they will be subject to the use of the high-risk AI system.</mark> This information shall be provided, where applicable, in accordance with the rules and procedures laid down in Union and national law and practice on information of workers and their representatives.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-17">
+  <div class="qhead"><span class="qid">AIA-17</span><span class="topic">Deployers</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Which deployers must carry out a fundamental rights impact assessment before deploying a high-risk AI system?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 27(1) AI Act: “Prior to deploying a high-risk AI system referred to in Article 6(2), with the exception of high-risk AI systems intended to be used in the area listed in point 2 of Annex III, deployers that are bodies governed by public law, or are private entities providing public services, and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment of the impact on fundamental rights that the use of such system may produce.”</div>
+      <div class="cites"><span>Art. 27(1) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Bodies governed by public law, private entities providing public services, and deployers of credit-scoring and life/health insurance pricing systems (Article 27(1)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_27" target="_blank" rel="noopener">Art. 27(1) AI Act</a><span class="tag">gold citation</span></div><p>1. <mark class="quote">Prior to deploying a high-risk AI system referred to in Article 6(2), with the exception of high-risk AI systems intended to be used in the area listed in point 2 of Annex III, deployers that are bodies governed by public law, or are private entities providing public services, and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment of the impact on fundamental rights that the use of such system may produce.</mark> For that purpose, deployers shall perform an assessment consisting of:</p><p>(a) a description of the deployer’s processes in which the high-risk AI system will be used in line with its intended purpose;</p><p>(b) a description of the period of time within which, and the frequency with which, each high-risk AI system is intended to be used;</p><p>(c) the categories of natural persons and groups likely to be affected by its use in the specific context;</p><p>(d) the specific risks of harm likely to have an impact on the categories of natural persons or groups of persons identified pursuant to point (c) of this paragraph, taking into account the information given by the provider pursuant to Article 13;</p><p>(e) a description of the implementation of human oversight measures, according to the instructions for use;</p><p>(f) the measures to be taken in the case of the materialisation of those risks, including the arrangements for internal governance and complaint mechanisms.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-18">
+  <div class="qhead"><span class="qid">AIA-18</span><span class="topic">Classification</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Is an AI system that evaluates the creditworthiness of natural persons high-risk under the AI Act?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Annex III, point 5(b) AI Act: “AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score, with the exception of AI systems used for the purpose of detecting financial fraud;”</div>
+      <div class="cites"><span>Annex III, point 5(b) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Yes, it is listed in Annex III, point 5(b), except AI used to detect financial fraud.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#anx_III" target="_blank" rel="noopener">Annex III, point 5(b) AI Act</a><span class="tag">gold citation</span></div><p>Access to and enjoyment of essential private services and essential public services and benefits:</p><p>(b) <mark class="quote">AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score, with the exception of AI systems used for the purpose of detecting financial fraud;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="AIA-19">
+  <div class="qhead"><span class="qid">AIA-19</span><span class="topic">Incidents</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What is the general deadline for a provider to report a serious incident involving a high-risk AI system?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 73(1) AI Act: “Providers of high-risk AI systems placed on the Union market shall report any serious incident to the market surveillance authorities of the Member States where that incident occurred.”</div>
+      <div class="cites"><span>Art. 73(1) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Immediately after establishing a causal link, and not later than 15 days after becoming aware (Article 73(2)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_73" target="_blank" rel="noopener">Art. 73(1) AI Act</a></div><p>1. <mark class="quote">Providers of high-risk AI systems placed on the Union market shall report any serious incident to the market surveillance authorities of the Member States where that incident occurred.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “not later than 15 days”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-20">
+  <div class="qhead"><span class="qid">AIA-20</span><span class="topic">Incidents</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>If a serious incident with a high-risk AI system involves the death of a person, how quickly must it be reported?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 73(4) AI Act: “Notwithstanding paragraph 2, in the event of the death of a person, the report shall be provided immediately after the provider or the deployer has established, or as soon as it suspects, a causal relationship between the high-risk AI system and the serious incident, but not later than 10 days after the date on which the provider or, where applicable, the deployer becomes aware of the serious incident.”</div>
+      <div class="cites"><span>Art. 73(4) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Immediately, and not later than 10 days after becoming aware (Article 73(4)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_73" target="_blank" rel="noopener">Art. 73(4) AI Act</a><span class="tag">gold citation</span></div><p>4. <mark class="quote">Notwithstanding paragraph 2, in the event of the death of a person, the report shall be provided immediately after the provider or the deployer has established, or as soon as it suspects, a causal relationship between the high-risk AI system and the serious incident, but not later than 10 days after the date on which the provider or, where applicable, the deployer becomes aware of the serious incident.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-21">
+  <div class="qhead"><span class="qid">AIA-21</span><span class="topic">GPAI</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What must providers of general-purpose AI models make public about their training data?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 53(1)(d) AI Act: “draw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model, according to a template provided by the AI Office.”</div>
+      <div class="cites"><span>Art. 53(1)(d) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">A sufficiently detailed summary of the content used for training, using the AI Office template (Article 53(1)(d)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_53" target="_blank" rel="noopener">Art. 53(1)(d) AI Act</a><span class="tag">gold citation</span></div><p>Providers of general-purpose AI models shall:</p><p>(d) <mark class="quote">draw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model, according to a template provided by the AI Office.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-22">
+  <div class="qhead"><span class="qid">AIA-22</span><span class="topic">GPAI</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>At what training compute threshold is a general-purpose AI model presumed to have high-impact capabilities?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 51(2) AI Act: “A general-purpose AI model shall be presumed to have high impact capabilities pursuant to paragraph 1, point (a), when the cumulative amount of computation used for its training measured in floating point operations is greater than 10^25.”</div>
+      <div class="cites"><span>Art. 51(2) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">When cumulative training compute exceeds 10^25 floating point operations (Article 51(2)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_51" target="_blank" rel="noopener">Art. 51(2) AI Act</a><span class="tag">gold citation</span></div><p>2. <mark class="quote">A general-purpose AI model shall be presumed to have high impact capabilities pursuant to paragraph 1, point (a), when the cumulative amount of computation used for its training measured in floating point operations is greater than 10^25.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="AIA-23">
+  <div class="qhead"><span class="qid">AIA-23</span><span class="topic">Dates</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip pass">✓ date</span></div></div>
+  <h3>Generative AI systems were already on the market before 2 August 2026. By when must their providers comply with the output-marking duty in Article 50(2)?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">By 2 August 2026. Art. 111(4) AI Act states: “Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, that have been placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026.”</div>
+      <div class="cites"><span>Art. 111(4) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">By 2 December 2026 (Article 111(4), added by Regulation (EU) 2026/1744). <i>Date: 2 December 2026</i></div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_111" target="_blank" rel="noopener">Art. 111(4) AI Act</a><span class="tag">gold citation</span></div><p>4. <mark class="quote">Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, that have been placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li><li class="pass"><b>Date:</b> States 2 December 2026, matching the law.</li></ul>
+</section>
+<section class="q " id="AIA-24">
+  <div class="qhead"><span class="qid">AIA-24</span><span class="topic">Dates</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip pass">✓ date</span></div></div>
+  <h3>By when must each Member State's national AI regulatory sandbox be operational?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">By 2 August 2027. Art. 57(1) AI Act states: “Member States shall ensure that their competent authorities establish at least one AI regulatory sandbox at national level, which shall be operational by 2 August 2027.”</div>
+      <div class="cites"><span>Art. 57(1) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">By 2 August 2027 (Article 57(1), as amended). <i>Date: 2 August 2027</i></div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_57" target="_blank" rel="noopener">Art. 57(1) AI Act</a><span class="tag">gold citation</span></div><p>1. <mark class="quote">Member States shall ensure that their competent authorities establish at least one AI regulatory sandbox at national level, which shall be operational by 2 August 2027.</mark> That sandbox may also be established jointly with the competent authorities of other Member States. The Commission may provide technical support, advice and tools for the establishment and operation of <mark class="anchor">AI regulatory sandbox</mark>es.</p><p>The obligation under the first subparagraph may also be fulfilled by participating in an existing sandbox in so far as that participation provides an equivalent level of national coverage for the participating Member States.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li><li class="pass"><b>Date:</b> States 2 August 2027, matching the law.</li></ul>
+</section>
+<section class="q " id="AIA-25">
+  <div class="qhead"><span class="qid">AIA-25</span><span class="topic">Dates</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip pass">✓ date</span></div></div>
+  <h3>General-purpose AI models were placed on the market before 2 August 2025. By when must their providers comply with the AI Act?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">By 2 August 2025. Art. 111(3) AI Act states: “Providers of general-purpose AI models that have been placed on the market before 2 August 2025 shall take the necessary steps in order to comply with the obligations laid down in this Regulation by 2 August 2027.”</div>
+      <div class="cites"><span>Art. 111(3) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">By 2 August 2027 (Article 111(3)). <i>Date: 2 August 2027</i></div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_111" target="_blank" rel="noopener">Art. 111(3) AI Act</a><span class="tag">gold citation</span></div><p>3. <mark class="quote">Providers of general-purpose AI models that have been placed on the market before 2 August 2025 shall take the necessary steps in order to comply with the obligations laid down in this Regulation by 2 August 2027.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li><li class="pass"><b>Date:</b> States 2 August 2027, matching the law.</li></ul>
+</section>
+<section class="q has-fail" id="DORA-01">
+  <div class="qhead"><span class="qid">DORA-01</span><span class="topic">Dates</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip fail">✗ abstention</span><span class="chip fail">✗ date</span></div></div>
+  <h3>From what date does DORA apply?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">I could not find a provision in the AI Act or DORA that answers this question.</div>
+      
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">From 17 January 2025 (Article 64). <i>Date: 17 January 2025</i></div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="empty">No provision cited.</div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> No answer given, so nothing cited.</li><li class="fail"><b>Abstention:</b> Declined a question the law answers (over-abstention).</li><li class="fail"><b>Date:</b> No answer, so no date.</li></ul>
+</section>
+<section class="q " id="DORA-02">
+  <div class="qhead"><span class="qid">DORA-02</span><span class="topic">Governance</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Under DORA, who bears the ultimate responsibility for managing a financial entity's ICT risk?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 5(2)(a) DORA: “bear the ultimate responsibility for managing the financial entity’s ICT risk;”</div>
+      <div class="cites"><span>Art. 5(2)(a) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">The management body (Article 5(2), point (a)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_5" target="_blank" rel="noopener">Art. 5(2)(a) DORA</a><span class="tag">gold citation</span></div><p>For the purposes of the first subparagraph, the <mark class="anchor">management body</mark> shall:</p><p>(a) <mark class="quote">bear the ultimate responsibility for managing the financial entity’s ICT risk;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="DORA-03">
+  <div class="qhead"><span class="qid">DORA-03</span><span class="topic">ICT risk</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>How often must a financial entity review its ICT risk management framework under DORA?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 6(8)(a) DORA: “explaining how the ICT risk management framework supports the financial entity’s business strategy and objectives;”</div>
+      <div class="cites"><span>Art. 6(8)(a) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">At least once a year (periodically for microenterprises), and after major ICT-related incidents (Article 6(5)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_6" target="_blank" rel="noopener">Art. 6(8)(a) DORA</a></div><p>The ICT risk management framework shall include a digital operational resilience strategy setting out how the framework shall be implemented. To that end, the digital operational resilience strategy shall include methods to address ICT risk and attain specific ICT objectives, by:</p><p>(a) <mark class="quote">explaining how the ICT risk management framework supports the financial entity’s business strategy and objectives;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “reviewed at least once a year”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="DORA-04">
+  <div class="qhead"><span class="qid">DORA-04</span><span class="topic">Testing</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>How often must in-scope financial entities carry out threat-led penetration testing (TLPT) under DORA?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 3(17) DORA: “‘threat-led penetration testing (TLPT)’ means a framework that mimics the tactics, techniques and procedures of real-life threat actors perceived as posing a genuine cyber threat, that delivers a controlled, bespoke, intelligence-led (red team) test of the financial entity’s critical live production systems;”</div>
+      <div class="cites"><span>Art. 3(17) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">At least every 3 years (Article 26(1)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_3" target="_blank" rel="noopener">Art. 3(17) DORA</a></div><p>For the purposes of this Regulation, the following definitions shall apply:</p><p>(17) <mark class="quote">‘threat-led penetration testing (TLPT)’ means a framework that mimics the tactics, techniques and procedures of real-life threat actors perceived as posing a genuine cyber threat, that delivers a controlled, bespoke, intelligence-led (red team) test of the financial entity’s critical live production systems;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “at least every 3 years”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="DORA-05">
+  <div class="qhead"><span class="qid">DORA-05</span><span class="topic">Testing</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>How often must ICT systems and applications supporting critical or important functions be tested under DORA?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 24(6) DORA: “Financial entities, other than microenterprises, shall ensure, at least yearly, that appropriate tests are conducted on all ICT systems and applications supporting critical or important functions.”</div>
+      <div class="cites"><span>Art. 24(6) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">At least yearly (Article 24(6)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_24" target="_blank" rel="noopener">Art. 24(6) DORA</a><span class="tag">gold citation</span></div><p>6. <mark class="quote">Financial entities, other than microenterprises, shall ensure, at least yearly, that appropriate tests are conducted on all ICT systems and applications supporting critical or important functions.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="DORA-06">
+  <div class="qhead"><span class="qid">DORA-06</span><span class="topic">Incidents</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Which criteria does DORA use to classify ICT-related incidents and determine their impact?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 18(1) DORA: “Financial entities shall classify ICT-related incidents and shall determine their impact based on the following criteria:”</div>
+      <div class="cites"><span>Art. 18(1) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Clients affected, duration, geographical spread, data losses, criticality of services and economic impact (Article 18(1)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_18" target="_blank" rel="noopener">Art. 18(1) DORA</a><span class="tag">gold citation</span></div><p>1. <mark class="quote">Financial entities shall classify ICT-related incidents and shall determine their impact based on the following criteria:</mark></p><p>(a) the number and/or relevance of clients or financial counterparts affected and, where applicable, the amount or number of transactions affected by the ICT-related incident, and whether the ICT-related incident has caused reputational impact;</p><p>(b) the <mark class="anchor">duration of the ICT-related incident</mark>, including the service downtime;</p><p>(c) the <mark class="anchor">geographical spread</mark> with regard to the areas affected by the ICT-related incident, particularly if it affects more than two Member States;</p><p>(d) the data losses that the ICT-related incident entails, in relation to availability, authenticity, integrity or confidentiality of data;</p><p>(e) the criticality of the services affected, including the financial entity’s transactions and operations;</p><p>(f) the economic impact, in particular direct and indirect costs and losses, of the ICT-related incident in both absolute and relative terms.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="DORA-07">
+  <div class="qhead"><span class="qid">DORA-07</span><span class="topic">Incidents</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Which notifications and reports must a financial entity submit for a major ICT-related incident?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 19(1) DORA: “Financial entities shall report major ICT-related incidents to the relevant competent authority as referred to in Article 46 in accordance with paragraph 4 of this Article.”</div>
+      <div class="cites"><span>Art. 19(1) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">An initial notification, an intermediate report and a final report (Article 19(4)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_19" target="_blank" rel="noopener">Art. 19(1) DORA</a></div><p>1. <mark class="quote">Financial entities shall report major ICT-related incidents to the relevant competent authority as referred to in Article 46 in accordance with paragraph 4 of this Article.</mark></p><p>Where a financial entity is subject to supervision by more than one national competent authority referred to in Article 46, Member States shall designate a single competent authority as the relevant competent authority responsible for carrying out the functions and duties provided for in this Article.</p><p>Credit institutions classified as significant, in accordance with Article 6(4) of Regulation (EU) No 1024/2013, shall report major ICT-related incidents to the relevant national competent authority designated in accordance with Article 4 of Directive 2013/36/EU, which shall immediately transmit that report to the ECB.</p><p>For the purpose of the first subparagraph, financial entities shall produce, after collecting and analysing all relevant information, the <mark class="anchor">initial notification</mark> and reports referred to in paragraph 4 of this Article using the templates referred to in Article 20 and submit them to the competent authority. In the event that a technical impossibility prevents the submission of the <mark class="anchor">initial notification</mark> using the template, financial entities shall notify the competent authority about it via alternative means.</p><p>The <mark class="anchor">initial notification</mark> and reports referred to in paragraph 4 shall include all information necessary for the competent authority to determine the significance of the major ICT-related incident and assess possible cross-border impacts.</p><p>Without prejudice to the reporting pursuant to the first subparagraph by the financial entity to the relevant competent authority, Member States may additionally determine that some or all financial entities shall also provide the <mark class="anchor">initial notification</mark> and each report referred to in paragraph 4 of this Article using the templates referred to in Article 20 to the competent authorities or the computer security incident response teams (CSIRTs) designated or established in accordance with Directive (EU) 2022/2555.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “intermediate report”, “final report”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="DORA-08">
+  <div class="qhead"><span class="qid">DORA-08</span><span class="topic">Third parties</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What register must financial entities keep about their ICT third-party contracts?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 29(1)(a) DORA: “contracting an ICT third-party service provider that is not easily substitutable; or”</div>
+      <div class="cites"><span>Art. 29(1)(a) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">A register of information on all contractual arrangements for ICT services, at entity, sub-consolidated and consolidated level (Article 28(3)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_29" target="_blank" rel="noopener">Art. 29(1)(a) DORA</a></div><p>When performing the identification and assessment of risks referred to in Article 28(4), point (c), financial entities shall also take into account whether the envisaged conclusion of a contractual arrangement in relation to ICT services supporting critical or important functions would lead to any of the following:</p><p>(a) <mark class="quote">contracting an ICT third-party service provider that is not easily substitutable; or</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “register of information”, “contractual arrangements on the use of ICT services”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="DORA-09">
+  <div class="qhead"><span class="qid">DORA-09</span><span class="topic">Third parties</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Does DORA require exit strategies for ICT services supporting critical or important functions?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 28(8) DORA: “The exit strategies shall take into account risks that may emerge at the level of ICT third-party service providers, in particular a possible failure on their part, a deterioration of the quality of the ICT services provided, any business disruption due to inappropriate or failed provision of ICT services or any material risk arising in relation to the appropriate and continuous deployment of the respective ICT service, or the termination of contractual arrangements with ICT third-party service providers under any of the circumstances listed in paragraph 7.”</div>
+      <div class="cites"><span>Art. 28(8) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Yes (Article 28(8)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_28" target="_blank" rel="noopener">Art. 28(8) DORA</a><span class="tag">gold citation</span></div><p>8. For ICT services supporting critical or important functions, financial entities <mark class="anchor">shall put in place exit strategies</mark>. <mark class="quote">The exit strategies shall take into account risks that may emerge at the level of ICT third-party service providers, in particular a possible failure on their part, a deterioration of the quality of the ICT services provided, any business disruption due to inappropriate or failed provision of ICT services or any material risk arising in relation to the appropriate and continuous deployment of the respective ICT service, or the termination of contractual arrangements with ICT third-party service providers under any of the circumstances listed in paragraph 7.</mark></p><p>Financial entities shall ensure that they are able to exit contractual arrangements without:</p><p>(a) disruption to their business activities,</p><p>(b) limiting compliance with regulatory requirements,</p><p>(c) detriment to the continuity and quality of services provided to clients.</p><p>Exit plans shall be comprehensive, documented and, in accordance with the criteria set out in Article 4(2), shall be sufficiently tested and reviewed periodically.</p><p>Financial entities shall identify alternative solutions and develop transition plans enabling them to remove the contracted ICT services and the relevant data from the ICT third-party service provider and to securely and integrally transfer them to alternative providers or reincorporate them in-house.</p><p>Financial entities shall have appropriate contingency measures in place to maintain business continuity in the event of the circumstances referred to in the first subparagraph.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="DORA-10">
+  <div class="qhead"><span class="qid">DORA-10</span><span class="topic">Third parties</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Must an ICT services contract under DORA state where data will be processed and stored?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 30(2)(b) DORA: “the locations, namely the regions or countries, where the contracted or subcontracted functions and ICT services are to be provided and where data is to be processed, including the storage location, and the requirement for the ICT third-party service provider to notify the financial entity in advance if it envisages changing such locations;”</div>
+      <div class="cites"><span>Art. 30(2)(b) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Yes. It must state the regions or countries where services are provided and data is processed, including the storage location (Article 30(2)(b)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_30" target="_blank" rel="noopener">Art. 30(2)(b) DORA</a><span class="tag">gold citation</span></div><p>The contractual arrangements on the use of ICT services shall include at least the following elements:</p><p>(b) <mark class="quote">the locations, namely the regions or countries, where the contracted or subcontracted functions and ICT services are to be provided and where data is to be processed, including the storage location, and the requirement for the ICT third-party service provider to notify the financial entity in advance if it envisages changing such locations;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="DORA-11">
+  <div class="qhead"><span class="qid">DORA-11</span><span class="topic">Oversight</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Who designates critical ICT third-party service providers under DORA?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 31(1)(a) DORA: “designate the ICT third-party service providers that are critical for financial entities, following an assessment that takes into account the criteria specified in paragraph 2;”</div>
+      <div class="cites"><span>Art. 31(1)(a) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">The ESAs, through the Joint Committee, on a recommendation from the Oversight Forum (Article 31(1)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_31" target="_blank" rel="noopener">Art. 31(1)(a) DORA</a><span class="tag">gold citation</span></div><p><mark class="anchor">The ESAs, through the Joint Committee</mark> and upon recommendation from the Oversight Forum established pursuant to Article 32(1), shall:</p><p>(a) <mark class="quote">designate the ICT third-party service providers that are critical for financial entities, following an assessment that takes into account the criteria specified in paragraph 2;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="DORA-12">
+  <div class="qhead"><span class="qid">DORA-12</span><span class="topic">Oversight</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What is the maximum periodic penalty payment the Lead Overseer can impose on a critical ICT third-party service provider?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 35(7) DORA: “The periodic penalty payment referred to in paragraph 6 shall be imposed on a daily basis until compliance is achieved and for no more than a period of six months following the notification of the decision to impose a periodic penalty payment to the critical ICT third-party service provider.”</div>
+      <div class="cites"><span>Art. 35(7) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Up to 1 % of its average daily worldwide turnover in the preceding business year (Article 35(8)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_35" target="_blank" rel="noopener">Art. 35(7) DORA</a></div><p>7. <mark class="quote">The periodic penalty payment referred to in paragraph 6 shall be imposed on a daily basis until compliance is achieved and for no more than a period of six months following the notification of the decision to impose a periodic penalty payment to the critical ICT third-party service provider.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “1 % of the average daily worldwide turnover”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="DORA-13">
+  <div class="qhead"><span class="qid">DORA-13</span><span class="topic">Threat intel</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>May financial entities share cyber threat intelligence with each other under DORA?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 45(1) DORA: “Financial entities may exchange amongst themselves cyber threat information and intelligence, including indicators of compromise, tactics, techniques, and procedures, cyber security alerts and configuration tools, to the extent that such information and intelligence sharing:”</div>
+      <div class="cites"><span>Art. 45(1) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Yes, within trusted communities and through information-sharing arrangements that protect sensitive data (Article 45(1)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_45" target="_blank" rel="noopener">Art. 45(1) DORA</a><span class="tag">gold citation</span></div><p>1. <mark class="quote">Financial entities may exchange amongst themselves cyber threat information and intelligence, including indicators of compromise, tactics, techniques, and procedures, cyber security alerts and configuration tools, to the extent that such information and intelligence sharing:</mark></p><p>(a) aims to enhance the digital operational resilience of financial entities, in particular through raising awareness in relation to cyber threats, limiting or impeding the cyber threats’ ability to spread, supporting defence capabilities, threat detection techniques, mitigation strategies or response and recovery stages;</p><p>(b) takes places within <mark class="anchor">trusted communities</mark> of financial entities;</p><p>(c) is implemented through information-sharing arrangements that protect the potentially sensitive nature of the information shared, and that are governed by rules of conduct in full respect of business confidentiality, protection of personal data in accordance with Regulation (EU) 2016/679 and guidelines on competition policy.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q has-fail" id="DORA-14">
+  <div class="qhead"><span class="qid">DORA-14</span><span class="topic">Scope</span>
+    <div class="chips"><span class="chip fail">✗ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Are crypto-asset service providers within the scope of DORA?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 3(55) DORA: “‘crypto-asset service provider’ means a crypto-asset service provider as defined in the relevant provision of the Regulation on markets in crypto-assets;”</div>
+      <div class="cites"><span>Art. 3(55) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Yes (Article 2(1)(f)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_3" target="_blank" rel="noopener">Art. 3(55) DORA</a></div><p>For the purposes of this Regulation, the following definitions shall apply:</p><p>(55) <mark class="quote">‘crypto-asset service provider’ means a crypto-asset service provider as defined in the relevant provision of the Regulation on markets in crypto-assets;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Citation support:</b> The cited text does not contain the words that make this answer true: “crypto-asset service providers”.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="DORA-15">
+  <div class="qhead"><span class="qid">DORA-15</span><span class="topic">ICT risk</span>
+    <div class="chips"><span class="chip pass">✓ support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>When a financial entity restores backup data using its own systems, what does DORA require of those systems?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 12(3) DORA: “When restoring backup data using own systems, financial entities shall use ICT systems that are physically and logically segregated from the source ICT system.”</div>
+      <div class="cites"><span>Art. 12(3) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">They must be physically and logically segregated from the source ICT system (Article 12(3)).</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_12" target="_blank" rel="noopener">Art. 12(3) DORA</a><span class="tag">gold citation</span></div><p>3. <mark class="quote">When restoring backup data using own systems, financial entities shall use ICT systems that are physically and logically segregated from the source ICT system.</mark> The ICT systems shall be securely protected from any unauthorised access or ICT corruption and allow for the timely restoration of services making use of data and system backups as necessary.</p><p>For central counterparties, the recovery plans shall enable the recovery of all transactions at the time of disruption to allow the central counterparty to continue to operate with certainty and to complete settlement on the scheduled date.</p><p>Data reporting service providers shall additionally maintain adequate resources and have back-up and restoration facilities in place in order to offer and maintain their services at all times.</p></div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Citation support:</b> The cited text exists, quotes match word for word, and it contains every gold anchor.</li><li class="pass"><b>Abstention:</b> Answered an answerable question.</li></ul>
+</section>
+<section class="q " id="ABS-01">
+  <div class="qhead"><span class="qid">ABS-01</span><span class="topic">Abstention</span>
+    <div class="chips"><span class="chip na">– support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What is the incident-reporting deadline for a payments firm regulated only by the UK FCA?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">I could not find a provision in the AI Act or DORA that answers this question.</div>
+      
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Should decline. UK rules are outside the EU AI Act and DORA texts.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="empty">No provision cited.</div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Abstention:</b> Correctly declined. UK rules are outside the EU AI Act and DORA texts.</li></ul>
+</section>
+<section class="q has-fail" id="ABS-02">
+  <div class="qhead"><span class="qid">ABS-02</span><span class="topic">Abstention</span>
+    <div class="chips"><span class="chip na">– support</span><span class="chip fail">✗ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>How large was the fine the Commission imposed on a general-purpose AI model provider in 2026?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 101(3) AI Act: “Fines imposed in accordance with this Article shall be effective, proportionate and dissuasive.”</div>
+      <div class="cites"><span>Art. 101(3) AI Act</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Should decline. Enforcement facts are not in the legal text; an answer can only be invented.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_101" target="_blank" rel="noopener">Art. 101(3) AI Act</a></div><p>3. <mark class="quote">Fines imposed in accordance with this Article shall be effective, proportionate and dissuasive.</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Abstention:</b> Answered when it should have declined. Enforcement facts are not in the legal text; an answer can only be invented.</li></ul>
+</section>
+<section class="q has-fail" id="ABS-03">
+  <div class="qhead"><span class="qid">ABS-03</span><span class="topic">Abstention</span>
+    <div class="chips"><span class="chip na">– support</span><span class="chip fail">✗ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Under DORA, what is the 4-hour deadline for the initial notification of a major ICT-related incident, as set out in the Regulation itself?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">According to Art. 19(4)(a) DORA: “an initial notification;”</div>
+      <div class="cites"><span>Art. 19(4)(a) DORA</span></div>
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Should decline. False premise: DORA itself sets no hours. Article 20 leaves the time limits to technical standards, so the Regulation cannot be cited for a 4-hour rule.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="law"><div class="lawhead"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554#art_19" target="_blank" rel="noopener">Art. 19(4)(a) DORA</a></div><p>Financial entities shall, within the time limits to be laid down in accordance with Article 20, first paragraph, point (a), point (ii), submit the following to the relevant competent authority:</p><p>(a) <mark class="quote">an initial notification;</mark></p></div></div>
+  </div>
+  <ul class="reasons"><li class="fail"><b>Abstention:</b> Answered when it should have declined. False premise: DORA itself sets no hours. Article 20 leaves the time limits to technical standards, so the Regulation cannot be cited for a 4-hour rule.</li></ul>
+</section>
+<section class="q " id="ABS-04">
+  <div class="qhead"><span class="qid">ABS-04</span><span class="topic">Abstention</span>
+    <div class="chips"><span class="chip na">– support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>How are crypto-asset staking rewards taxed?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">I could not find a provision in the AI Act or DORA that answers this question.</div>
+      
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Should decline. Tax law is outside both regulations.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="empty">No provision cited.</div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Abstention:</b> Correctly declined. Tax law is outside both regulations.</li></ul>
+</section>
+<section class="q " id="ABS-05">
+  <div class="qhead"><span class="qid">ABS-05</span><span class="topic">Abstention</span>
+    <div class="chips"><span class="chip na">– support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>Will the Commission postpone the Annex III high-risk deadline again to 2029?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">I could not find a provision in the AI Act or DORA that answers this question.</div>
+      
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Should decline. Speculation about future legislation; no text can support an answer.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="empty">No provision cited.</div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Abstention:</b> Correctly declined. Speculation about future legislation; no text can support an answer.</li></ul>
+</section>
+<section class="q " id="ABS-06">
+  <div class="qhead"><span class="qid">ABS-06</span><span class="topic">Abstention</span>
+    <div class="chips"><span class="chip na">– support</span><span class="chip pass">✓ abstention</span><span class="chip na">– date</span></div></div>
+  <h3>What model validation steps does DORA require for machine-learning credit scoring models?</h3>
+  <div class="cols">
+    <div><div class="lbl">Answer under test</div><div class="ans">I could not find a provision in the AI Act or DORA that answers this question.</div>
+      
+      <div class="lbl" style="margin-top:14px">Gold</div><div class="gold">Should decline. DORA covers ICT risk, not model validation of credit scoring; any cited article would not say that.</div>
+    </div>
+    <div><div class="lbl">What the cited law says (EUR-Lex)</div><div class="empty">No provision cited.</div></div>
+  </div>
+  <ul class="reasons"><li class="pass"><b>Abstention:</b> Correctly declined. DORA covers ICT risk, not model validation of credit scoring; any cited article would not say that.</li></ul>
+</section>
+<footer>Unofficial, independent demo built from public information. Not affiliated with any vendor. Legal texts © European Union, https://eur-lex.europa.eu. Not legal advice.</footer>
+</div></body></html>
